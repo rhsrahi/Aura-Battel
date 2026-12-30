@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Permanent Marker", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink: #0c0c12;
+  --color-surface: #15161f;
+  --color-surface-raised: #1e202c;
+  --color-lime-pop: #c6f81a;
+  --color-violet-pop: #6f3bff;
+  --color-sky-pop: #38b2ff;
+  --color-coral-pop: #ff5c39;
+  --color-gold-pop: #ffd23f;
+
+  /* MR Wizard 4-element flame signature accents */
+  --color-flame-green: #10c469;
+  --color-flame-orange: #ff8f1f;
+  --color-flame-blue: #1e88ff;
+  --color-flame-red: #f03838;
+}
+
+.wizard-flame-bar {
+  background: linear-gradient(
+    90deg,
+    #10c469 0%,
+    #ff8f1f 34%,
+    #1e88ff 68%,
+    #f03838 100%
+  );
+}
+
+.wizard-flame-ring {
+  background: conic-gradient(
+    from 210deg,
+    #10c469,
+    #ff8f1f,
+    #1e88ff,
+    #f03838,
+    #10c469
+  );
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: #0c0c12;
+    color: #f7f7fb;
+    font-family: var(--font-sans);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(198, 248, 26, 0.45);
+  }
+}
+
+@keyframes aura-badge-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.76) rotate(-3deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.07) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes aura-message-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aura-total-pulse-pos {
+  0% {
+    transform: scale(1);
+    color: #f7f7fb;
+  }
+  35% {
+    transform: scale(1.1);
+    color: #c6f81a;
+  }
+  100% {
+    transform: scale(1);
+    color: #f7f7fb;
+  }
+}
+
+@keyframes aura-total-pulse-neg {
+  0% {
+    transform: scale(1);
+    color: #f7f7fb;
+  }
+  35% {
+    transform: scale(1.1);
+    color: #ff5c39;
+  }
+  100% {
+    transform: scale(1);
+    color: #f7f7fb;
+  }
+}
+
+@keyframes aura-float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes aura-dot-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.animate-aura-badge-pop {
+  animation: aura-badge-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-aura-message-in {
+  animation: aura-message-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-total-pos {
+  animation: aura-total-pulse-pos 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-total-neg {
+  animation: aura-total-pulse-neg 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-float-gentle {
+  animation: aura-float-gentle 4s ease-in-out infinite;
+}
+
+.animate-thinking-1 {
+  animation: aura-dot-bounce 1.2s ease-in-out infinite;
+}
+
+.animate-thinking-2 {
+  animation: aura-dot-bounce 1.2s ease-in-out 0.16s infinite;
+}
+
+.animate-thinking-3 {
+  animation: aura-dot-bounce 1.2s ease-in-out 0.32s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aura-badge-pop,
+  .animate-aura-message-in,
+  .animate-total-pos,
+  .animate-total-neg,
+  .animate-float-gentle,
+  .animate-thinking-1,
+  .animate-thinking-2,
+  .animate-thinking-3 {
+    animation: none !important;
+  }
+}

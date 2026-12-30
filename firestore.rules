@@ -1,0 +1,311 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Security Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCycleId(cycleId) {
+      return cycleId is string && cycleId.size() == 10 && cycleId.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidPlayerCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 20 && code.matches('^BD-[A-Z0-9]+$');
+    }
+
+    function isValidUsername(name) {
+      return name is string && name.size() >= 2 && name.size() <= 20 && name.matches('^[A-Za-z0-9 _.-]+$');
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidPlayerProfile(data, ownerUid) {
+      return data.keys().hasAll([
+          'ownerId',
+          'playerId',
+          'username',
+          'rankTitle',
+          'dailyAura',
+          'roundsToday',
+          'cycleId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'playerId',
+          'username',
+          'rankTitle',
+          'dailyAura',
+          'roundsToday',
+          'cycleId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == ownerUid
+        && data.ownerId == request.auth.uid
+        && isValidPlayerCode(data.playerId)
+        && isValidUsername(data.username)
+        && data.rankTitle is string
+        && data.rankTitle.size() >= 1
+        && data.rankTitle.size() <= 40
+        && isValidIntRange(data.dailyAura, -1000000, 1000000)
+        && isValidIntRange(data.roundsToday, 0, 100000)
+        && isValidCycleId(data.cycleId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyRankEntry(data, cycleId, ownerUid) {
+      return data.keys().hasAll([
+          'ownerId',
+          'cycleId',
+          'playerId',
+          'username',
+          'rankTitle',
+          'dailyAura',
+          'roundsToday',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'cycleId',
+          'playerId',
+          'username',
+          'rankTitle',
+          'dailyAura',
+          'roundsToday',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == ownerUid
+        && data.ownerId == request.auth.uid
+        && data.cycleId == cycleId
+        && isValidCycleId(data.cycleId)
+        && isValidPlayerCode(data.playerId)
+        && isValidUsername(data.username)
+        && data.rankTitle is string
+        && data.rankTitle.size() >= 1
+        && data.rankTitle.size() <= 40
+        && isValidIntRange(data.dailyAura, -1000000, 1000000)
+        && isValidIntRange(data.roundsToday, 0, 100000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAiMessage(data, ownerUid) {
+      return data.keys().hasAll(['ownerId', 'role', 'text', 'cycleId', 'createdAt'])
+        && data.keys().hasOnly([
+          'ownerId',
+          'role',
+          'text',
+          'cycleId',
+          'auraDelta',
+          'rankTitle',
+          'totalAfter',
+          'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == ownerUid
+        && data.ownerId == request.auth.uid
+        && (data.role == 'user' || data.role == 'bot')
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 600
+        && isValidCycleId(data.cycleId)
+        && (!('auraDelta' in data) || isValidIntRange(data.auraDelta, -500, 500))
+        && (!('rankTitle' in data) || (data.rankTitle is string && data.rankTitle.size() >= 1 && data.rankTitle.size() <= 40))
+        && (!('totalAfter' in data) || isValidIntRange(data.totalAfter, -1000000, 1000000))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMatchHistory(data, ownerUid) {
+      return data.keys().hasAll([
+          'ownerId',
+          'roomCode',
+          'opponentName',
+          'opponentId',
+          'myAura',
+          'opponentAura',
+          'outcome',
+          'bonusAwarded',
+          'cycleId',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'roomCode',
+          'opponentName',
+          'opponentId',
+          'myAura',
+          'opponentAura',
+          'outcome',
+          'bonusAwarded',
+          'cycleId',
+          'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == ownerUid
+        && data.ownerId == request.auth.uid
+        && data.roomCode is string
+        && data.roomCode.size() >= 3
+        && data.roomCode.size() <= 12
+        && data.roomCode.matches('^[A-Z0-9]+$')
+        && isValidUsername(data.opponentName)
+        && isValidPlayerCode(data.opponentId)
+        && isValidIntRange(data.myAura, -100000, 100000)
+        && isValidIntRange(data.opponentAura, -100000, 100000)
+        && (data.outcome == 'win' || data.outcome == 'loss' || data.outcome == 'draw')
+        && isValidIntRange(data.bonusAwarded, 0, 500)
+        && isValidCycleId(data.cycleId)
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /players/{ownerUid} {
+      allow get: if isValidId(ownerUid) && isOwner(ownerUid);
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+
+      allow create: if isValidId(ownerUid)
+        && isOwner(ownerUid)
+        && isValidPlayerProfile(incoming(), ownerUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(ownerUid)
+        && isOwner(ownerUid)
+        && isValidPlayerProfile(incoming(), ownerUid)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Sync player daily score/profile
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'playerId',
+            'username',
+            'rankTitle',
+            'dailyAura',
+            'roundsToday',
+            'cycleId',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(ownerUid) && isOwner(ownerUid);
+
+      match /ai_messages/{messageId} {
+        allow get: if isValidId(ownerUid)
+          && isValidId(messageId)
+          && isOwner(ownerUid)
+          && exists(/databases/$(database)/documents/players/$(ownerUid));
+
+        allow list: if isOwner(ownerUid)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(ownerUid)
+          && isValidId(messageId)
+          && isOwner(ownerUid)
+          && exists(/databases/$(database)/documents/players/$(ownerUid))
+          && isValidAiMessage(incoming(), ownerUid)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isValidId(ownerUid)
+          && isValidId(messageId)
+          && isOwner(ownerUid)
+          && exists(/databases/$(database)/documents/players/$(ownerUid));
+      }
+
+      match /match_history/{matchId} {
+        allow get: if isValidId(ownerUid)
+          && isValidId(matchId)
+          && isOwner(ownerUid)
+          && exists(/databases/$(database)/documents/players/$(ownerUid));
+
+        allow list: if isOwner(ownerUid)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(ownerUid)
+          && isValidId(matchId)
+          && isOwner(ownerUid)
+          && exists(/databases/$(database)/documents/players/$(ownerUid))
+          && isValidMatchHistory(incoming(), ownerUid)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isValidId(ownerUid)
+          && isValidId(matchId)
+          && isOwner(ownerUid)
+          && exists(/databases/$(database)/documents/players/$(ownerUid));
+      }
+    }
+
+    match /daily_boards/{cycleId}/ranks/{ownerUid} {
+      allow get: if isValidCycleId(cycleId)
+        && isValidId(ownerUid)
+        && isVerifiedUser();
+
+      allow list: if isValidCycleId(cycleId)
+        && isVerifiedUser()
+        && existing().cycleId == cycleId;
+
+      allow create: if isValidCycleId(cycleId)
+        && isValidId(ownerUid)
+        && isOwner(ownerUid)
+        && exists(/databases/$(database)/documents/players/$(ownerUid))
+        && isValidDailyRankEntry(incoming(), cycleId, ownerUid)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidCycleId(cycleId)
+        && isValidId(ownerUid)
+        && isOwner(ownerUid)
+        && exists(/databases/$(database)/documents/players/$(ownerUid))
+        && isValidDailyRankEntry(incoming(), cycleId, ownerUid)
+        && incoming().ownerId == existing().ownerId
+        && incoming().cycleId == existing().cycleId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerId',
+          'username',
+          'rankTitle',
+          'dailyAura',
+          'roundsToday',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidCycleId(cycleId) && isValidId(ownerUid) && isOwner(ownerUid);
+    }
+  }
+}

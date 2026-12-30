@@ -1,0 +1,6 @@
+{
+  "name": "Aura battle bd",
+  "description": "Enter your display name, drop real or hypothetical scenarios, and let Aura Judge score your aura points from -500 to +500 on a live session leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

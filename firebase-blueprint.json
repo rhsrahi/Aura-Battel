@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Cloud-synced Aura Battle BD player profile linked to a verified Google account (no PIN or email stored).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID owning this player record."
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^BD-[A-Z0-9]+$",
+          "description": "Unique Aura Battle BD player code."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^[A-Za-z0-9 _.-]+$",
+          "description": "Player display username."
+        },
+        "rankTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Latest rank title from Aura Judge."
+        },
+        "dailyAura": {
+          "type": "integer",
+          "description": "Summed aura score for the active BST daily cycle."
+        },
+        "roundsToday": {
+          "type": "integer",
+          "description": "Total judged rounds in the active BST daily cycle."
+        },
+        "cycleId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Current daily reset cycle identifier (12:00 PM BST rollover)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "playerId",
+        "username",
+        "rankTitle",
+        "dailyAura",
+        "roundsToday",
+        "cycleId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyRankEntry": {
+      "title": "DailyRankEntry",
+      "description": "Public non-PII daily leaderboard row synced per player per daily cycle.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cycleId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "playerId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^BD-[A-Z0-9]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^[A-Za-z0-9 _.-]+$"
+        },
+        "rankTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "dailyAura": {
+          "type": "integer"
+        },
+        "roundsToday": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "cycleId",
+        "playerId",
+        "username",
+        "rankTitle",
+        "dailyAura",
+        "roundsToday",
+        "updatedAt"
+      ]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Private daily AI Battle chat scenario or verdict message belonging to one player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "bot"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "cycleId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "auraDelta": {
+          "type": "integer"
+        },
+        "rankTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "totalAfter": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "role", "text", "cycleId", "createdAt"]
+    },
+    "MatchHistory": {
+      "title": "MatchHistory",
+      "description": "Private 1v1 Player Battle match summary saved per participant.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "opponentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "opponentId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^BD-[A-Z0-9]+$"
+        },
+        "myAura": {
+          "type": "integer"
+        },
+        "opponentAura": {
+          "type": "integer"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["win", "loss", "draw"]
+        },
+        "bonusAwarded": {
+          "type": "integer"
+        },
+        "cycleId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "roomCode",
+        "opponentName",
+        "opponentId",
+        "myAura",
+        "opponentAura",
+        "outcome",
+        "bonusAwarded",
+        "cycleId",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{ownerUid}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private cloud-synced player profile keyed by Firebase Auth UID."
+    },
+    "/players/{ownerUid}/ai_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Private AI Battle chat messages and Aura Judge verdicts owned by ownerUid."
+    },
+    "/players/{ownerUid}/match_history/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchHistory" },
+      "description": "Private 1v1 Player Battle match outcomes saved for ownerUid."
+    },
+    "/daily_boards/{cycleId}/ranks/{ownerUid}": {
+      "schema": { "$ref": "#/entities/DailyRankEntry" },
+      "description": "Public non-PII daily leaderboard entries keyed by BST cycleId and ownerUid."
+    }
+  }
+}
